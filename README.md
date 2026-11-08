@@ -3,7 +3,7 @@
 markdown
 # ESPHome Integration for DTS-238-7 Three-Phase Smart Meter (WISEN / Hekr Protocol)
 
-Local ESPHome firmware integration for the DTS-238-7 three-phase smart meter (WISEN / Hekr protocol). Provides complete cloud-free Home Assistant integration via API/MQTT with physical button fail-safe support.
+Local ESPHome firmware integration for the DTS-238-7 three-phase smart meter (WISEN / Hekr protocol). Provides complete cloud-free Home Assistant integration via API with physical button fail-safe support.
 
 ---
 
