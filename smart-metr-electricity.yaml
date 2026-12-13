@@ -517,10 +517,10 @@ sensor:
   - platform: template    
     name: "RMS power factor phase a"
     id: rms_power_factor_phase_a
-    device_class: power_factor
-    unit_of_measurement: "%"
+    icon: mdi:angle-acute          # If you want it to be reflected by the loss tangent: comment out the device_class.
+    #device_class: power_factor    # If you want it to be displayed as a percentage: uncomment the device class. 
     state_class: measurement 
-    accuracy_decimals: 3 
+    accuracy_decimals: 3
     update_interval: never
     
   - platform: template   
@@ -558,11 +558,11 @@ sensor:
   - platform: template    
     name: "RMS power factor phase b"
     id: rms_power_factor_phase_b
-    device_class: power_factor
-    unit_of_measurement: "%"
+    icon: mdi:angle-acute          # If you want it to be reflected by the loss tangent: comment out the device_class.
+    #device_class: power_factor    # If you want it to be displayed as a percentage: uncomment the device class. 
     state_class: measurement 
-    accuracy_decimals: 3 
-    update_interval: never   
+    accuracy_decimals: 3
+    update_interval: never
     
   - platform: template   
     name: "RMS voltage phase c"
@@ -599,11 +599,11 @@ sensor:
   - platform: template    
     name: "RMS power factor phase c"
     id: rms_power_factor_phase_c
-    device_class: power_factor
-    unit_of_measurement: "%"
+    icon: mdi:angle-acute          # If you want it to be reflected by the loss tangent: comment out the device_class.
+    #device_class: power_factor    # If you want it to be displayed as a percentage: uncomment the device class. 
     state_class: measurement 
-    accuracy_decimals: 3 
-    update_interval: never        
+    accuracy_decimals: 3
+    update_interval: never       
 
   - platform: template
     name: "RMS active power group"
@@ -624,8 +624,8 @@ sensor:
   - platform: template      
     name: "RMS power factor group"
     id: rms_power_factor_g
-    device_class: power_factor
-    unit_of_measurement: "%"
+    icon: mdi:angle-acute          # If you want it to be reflected by the loss tangent: comment out the device_class.
+    #device_class: power_factor    # If you want it to be displayed as a percentage: uncomment the device class. 
     state_class: measurement 
     accuracy_decimals: 3
     update_interval: never
