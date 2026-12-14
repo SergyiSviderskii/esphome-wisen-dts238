@@ -233,10 +233,10 @@ void SmDST2387::handle_datapoints_(const uint8_t *buffer) {
       limitanddatapurcha [1] = (buffer[7] << 8) | buffer[8];                                                                            // Voltage low limit
       limitanddatapurcha [2] = (buffer[9] << 8) | buffer[10];                                                                           // Current high limit
        
-      limitanddatapurcha [3] = (buffer[11] << 24) | (buffer[12] << 16) | (buffer[13] << 8) | buffer[14];                                // Purchase kWh
+      limitanddatapurcha [3] = (buffer[11] << 24) | (buffer[12] << 16) | (buffer[13] << 8) | buffer[14];                                // Purchase kWh 
       limitanddatapurcha [4] = (buffer[15] << 24) | (buffer[16] << 16) | (buffer[17] << 8) | buffer[18];                                // Setting balance kWh
       limitanddatapurcha [5] = (buffer[19] << 24) | (buffer[20] << 16) | (buffer[21] << 8) | buffer[22];                                // Setting balance alarm kWh
-      limitanddatapurcha [6] = buffer[23];                                                                                              // Prepayment fuction ON/OFF
+      limitanddatapurcha [6] = buffer[23];                                                                                              // Prepayment function ON/OFF
 
       trigger_pass = true;
     }
