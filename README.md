@@ -33,11 +33,12 @@ If the smart meter is turned **OFF** via software (the app/Home Assistant) and t
 3. Integrate this project as an **external component** by adding the following block to your configuration YAML:
 
 ```yaml
-external_components:
-  - source:
-      type: git
-      url: https://github.com
-    components: [ smdst2387 ]
+packages:
+  smart_metr_electricity:
+    url: https://github.com/SergyiSviderskii/esphome-wisen-dts238.git
+    ref: main
+    files:
+      - smart-metr-electricity.yaml
 
 # Add your sensor and configuration nodes using the component's platforms below
 ```
