@@ -3,7 +3,7 @@ substitutions:
   hostname: smart-metr-electricity  
   friendly_name: "🏠 Main Power Monitor"
   password_ota: ""
-  installation_area: "house - "
+  installation_area: "house"
   esp8266_board: esp01_1m
   logger_baud_rate: 0  
   reboot_timeout: "15min"
