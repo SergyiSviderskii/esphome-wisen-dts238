@@ -1,9 +1,9 @@
 # electric meter DTS-238-7 WISEN integration homeassistant
 substitutions:
   hostname: smart-metr-electricity  
-  friendly_name: "⚡📟 Монитор Общий"
-  password_ota: "b404e8dea9d7179332d87da4e2bfa49e"
-  installation_area: "дом - веранда"
+  friendly_name: "🏠 Main Power Monitor"
+  password_ota: ""
+  installation_area: "house - "
   esp8266_board: esp01_1m
   logger_baud_rate: 0  
   reboot_timeout: "15min"
@@ -13,28 +13,22 @@ substitutions:
   restore_from_flash: true
 
 packages:
-  - !include device/common/esp8266/sensor_vcc_esp.yaml
-  - !include device/common/esp8266/board.yaml
-  - !include device/common/general/api.yaml    
+  - !include device/common/esp8266/board.yaml  
   - !include device/common/general/only_time.yaml  
   - !include device/common/general/wifi_wpa2.yaml 
-  - !include device/common/general/status_led.yaml
-  - !include device/common/general/script_service_ha.yaml  
+  - !include device/common/general/status_led.yaml 
   - !include device/common/general/components.yaml    
 
 esphome:
-  name: $hostname
-  friendly_name: $friendly_name  
-  area: $installation_area
   on_boot:
     priority: 600
     then:
       - text_sensor.template.publish:
           id: point_bssid
-          state: "Нет данных"   
+          state: "No data"   
       - text_sensor.template.publish:
           id: bssid_point
-          state: "Нет данных"   
+          state: "No data"   
     
 uart:
   - tx_pin: 1
@@ -64,8 +58,10 @@ binary_sensor:
             id(uart_smdts2387).send_command(smdst2387::Smdst2387Command{.payload = std::vector<uint8_t>{0x48, 0x07, 0x02, 0x00, 0x09, 0x01}});    
         - script.execute:
             id: service_ha
-            message_data: "🟢 Включена"
-            title_data: "⚡📟Электрический счётчик дом - веранда"      
+            title_data: $friendly_name                       
+            message_data: |-
+              🏙 Area: $installation_area             
+              🟢 Status: ON 
     internal: true
     
     
@@ -80,102 +76,108 @@ external_components:
 smdst2387: 
   id: uart_smdts2387
   
- 
-script:
-  - id: script_pass             
-    then:  
-      lambda: |- 
 
-        if (id(setting).state || id(save_protec_energy_initial).state || id(save_prepayment).state) { 
-          if (id(voltage_high_limit).state != (float)id(uart_smdts2387).limitanddatapurcha [0])
-            id(voltage_high_limit).publish_state((float)id(uart_smdts2387).limitanddatapurcha [0]);
-          if (id(voltage_low_limit).state != (float)id(uart_smdts2387).limitanddatapurcha [1])  
-            id(voltage_low_limit).publish_state((float)id(uart_smdts2387).limitanddatapurcha [1]);
-          if (id(current_high_limit).state != (float)id(uart_smdts2387).limitanddatapurcha [2] * 0.01)  
-            id(current_high_limit).publish_state((float)id(uart_smdts2387).limitanddatapurcha [2] * 0.01);
-          if (id(starting_kWh_value).state != (float)id(electricity_consumption_supplier_meter)) 
-            id(starting_kWh_value).publish_state((float)id(electricity_consumption_supplier_meter));   
-          if (id(metr_price).state != (float)id(pricekWh)) 
-            id(metr_price).publish_state((float)id(pricekWh)); 
-            
-          if (id(save_protec_energy_initial).state)   
-            id(save_protec_energy_initial).turn_off(); 
-            
-          if (id(prepayment_purchase_kWh).state != (float)id(uart_smdts2387).limitanddatapurcha [3] * 0.01) 
-            id(prepayment_purchase_kWh).publish_state((float)id(uart_smdts2387).limitanddatapurcha [3] * 0.01);  
-          if (id(prepayment_purchases_setting_balance_kWh).state != (float)id(uart_smdts2387).limitanddatapurcha [4] * 0.01) 
-            id(prepayment_purchases_setting_balance_kWh).publish_state((float)id(uart_smdts2387).limitanddatapurcha [4] * 0.01);            
-          if (id(prepayment_purchases_setting_balance_alarm_kWh).state != (float)id(uart_smdts2387).limitanddatapurcha [5] * 0.01) 
-            id(prepayment_purchases_setting_balance_alarm_kWh).publish_state((float)id(uart_smdts2387).limitanddatapurcha [5] * 0.01);  
-          
-          id(prepayment_purchase_value).publish_state(id(prepayment_purchases_setting_balance_kWh).state * id(pricekWh));    
-          
-          if (id(save_prepayment).state) 
-            id(save_prepayment).turn_off();  
-            
-        }   
-        
-        if (id(import_active_energy).state != (float)(id(uart_smdts2387).measurement[0] * 0.01))         
-          id(import_active_energy).publish_state((float)(id(uart_smdts2387).measurement[0] * 0.01)); 
-        if (id(reset).state) 
-          id(reset).turn_off();  
-        if (id(export_active_energy).state != (float)(id(uart_smdts2387).measurement[1] * 0.01))  
-          id(export_active_energy).publish_state((float)(id(uart_smdts2387).measurement[1] * 0.01));  
-        if (id(contract_active_energy).state != (float)(id(uart_smdts2387).measurement[2] * 0.01 + id(electricity_consumption_supplier_meter)))   
-          id(contract_active_energy).publish_state((float)(id(uart_smdts2387).measurement[2] * 0.01 + id(electricity_consumption_supplier_meter)));
-        if (id(frequency).state != (float)(id(uart_smdts2387).measurement[3] * 0.01))  
-          id(frequency).publish_state((float)(id(uart_smdts2387).measurement[3] * 0.01));  
-        
-        if (id(rms_voltage_phase_a).state != (float)(id(uart_smdts2387).measurement[4] * 0.1)) 
-          id(rms_voltage_phase_a).publish_state((float)(id(uart_smdts2387).measurement[4] * 0.1));
-        if (id(rms_current_phase_a).state != (float)(id(uart_smdts2387).measurement[5] * 0.001))
-          id(rms_current_phase_a).publish_state((float)(id(uart_smdts2387).measurement[5] * 0.001));
-        if (id(rms_active_power_phase_a).state != (float)(id(uart_smdts2387).measurement[6] * 0.0001))
-          id(rms_active_power_phase_a).publish_state((float)(id(uart_smdts2387).measurement[6] * 0.0001));
-        if (id(rms_reactive_power_phase_a).state != (float)(id(uart_smdts2387).measurement[7] * 0.0001))  
-          id(rms_reactive_power_phase_a).publish_state((float)(id(uart_smdts2387).measurement[7] * 0.0001));
-        if (id(rms_power_factor_phase_a).state != (float)(id(uart_smdts2387).measurement[8] * 0.001))  
-          id(rms_power_factor_phase_a).publish_state((float)(id(uart_smdts2387).measurement[8] * 0.001));   
-        
-        if (id(rms_voltage_phase_b).state != (float)(id(uart_smdts2387).measurement[9] * 0.1))
-          id(rms_voltage_phase_b).publish_state((float)(id(uart_smdts2387).measurement[9] * 0.1)); 
-        if (id(rms_current_phase_b).state != (float)(id(uart_smdts2387).measurement[10] * 0.001))
-          id(rms_current_phase_b).publish_state((float)(id(uart_smdts2387).measurement[10] * 0.001));
-        if (id(rms_active_power_phase_b).state != (float)(id(uart_smdts2387).measurement[11] * 0.0001))
-          id(rms_active_power_phase_b).publish_state((float)(id(uart_smdts2387).measurement[11] * 0.0001));
-        if (id(rms_reactive_power_phase_b).state != (float)(id(uart_smdts2387).measurement[12] * 0.0001))  
-          id(rms_reactive_power_phase_b).publish_state((float)(id(uart_smdts2387).measurement[12] * 0.0001));
-        if (id(rms_power_factor_phase_b).state != (float)(id(uart_smdts2387).measurement[13] * 0.001))  
-          id(rms_power_factor_phase_b).publish_state((float)(id(uart_smdts2387).measurement[13] * 0.001));          
-        
-        
-        if (id(rms_voltage_phase_c).state != (float)(id(uart_smdts2387).measurement[14] * 0.1))
-          id(rms_voltage_phase_c).publish_state((float)(id(uart_smdts2387).measurement[14] * 0.1)); 
-        if (id(rms_current_phase_c).state != (float)(id(uart_smdts2387).measurement[15] * 0.001))
-          id(rms_current_phase_c).publish_state((float)(id(uart_smdts2387).measurement[15] * 0.001));
-        if (id(rms_active_power_phase_c).state != (float)(id(uart_smdts2387).measurement[16] * 0.0001))
-          id(rms_active_power_phase_c).publish_state((float)(id(uart_smdts2387).measurement[16] * 0.0001));
-        if (id(rms_reactive_power_phase_c).state != (float)(id(uart_smdts2387).measurement[17] * 0.0001))  
-          id(rms_reactive_power_phase_c).publish_state((float)(id(uart_smdts2387).measurement[17] * 0.0001));
-        if (id(rms_power_factor_phase_c).state != (float)(id(uart_smdts2387).measurement[18] * 0.001))  
-          id(rms_power_factor_phase_c).publish_state((float)(id(uart_smdts2387).measurement[18] * 0.001));           
-       
-        if (id(rms_active_power_g).state != (float)(id(uart_smdts2387).measurement[19] * 0.0001))
-          id(rms_active_power_g).publish_state((float)(id(uart_smdts2387).measurement[19] * 0.0001));
-        if (id(rms_reactive_power_g).state != (float)(id(uart_smdts2387).measurement[20] * 0.0001))  
-          id(rms_reactive_power_g).publish_state((float)(id(uart_smdts2387).measurement[20] * 0.0001));
-        if (id(rms_power_factor_g).state != (float)(id(uart_smdts2387).measurement[21] * 0.001))  
-          id(rms_power_factor_g).publish_state((float)(id(uart_smdts2387).measurement[21] * 0.001));  
-          
-        // if (id(power).state != (int)(id(uart_smdts2387).powerandtotal[0]))  
-        //      id(power).publish_state((int)(id(uart_smdts2387).powerandtotal[0]));  
-        
-        if (id(total_active_energy).state != (float)(id(uart_smdts2387).powerandtotal[1] * 0.01))  
-          id(total_active_energy).publish_state((float)(id(uart_smdts2387).powerandtotal[1] * 0.01));
-        if (id(total_active_power).state != (float)(id(uart_smdts2387).powerandtotal[2] * 0.0001))
-          id(total_active_power).publish_state((float)(id(uart_smdts2387).powerandtotal[2] * 0.0001));        
-          
-        id(uart_smdts2387).trigger_pass = false;  
+script:
+  - id: script_pass
+    then:
+      lambda: |-
+        auto &dev = id(uart_smdts2387);
+
+        if (id(setting).state || id(save_protec_energy_initial).state || id(save_prepayment).state) {
+          if (std::lround(id(voltage_high_limit).state) != dev.limitanddatapurcha[0])
+            id(voltage_high_limit).publish_state((float)dev.limitanddatapurcha[0]);
+          if (std::lround(id(voltage_low_limit).state) != dev.limitanddatapurcha[1])
+            id(voltage_low_limit).publish_state((float)dev.limitanddatapurcha[1]);
+          if (std::lround(id(current_high_limit).state * 100.0f) != dev.limitanddatapurcha[2])
+            id(current_high_limit).publish_state(dev.limitanddatapurcha[2] * 0.01f);
+          if (std::lround(id(starting_kWh_value).state * 100.0f) != std::lround(id(electricity_consumption_supplier_meter) * 100.0f))
+            id(starting_kWh_value).publish_state(id(electricity_consumption_supplier_meter));
+          if (std::lround(id(metr_price).state * 100.0f) != std::lround(id(pricekWh) * 100.0f))
+            id(metr_price).publish_state(id(pricekWh));
+
+          if (id(save_protec_energy_initial).state)
+            id(save_protec_energy_initial).turn_off();
+
+          if (std::lround(id(prepayment_purchase_kWh).state * 100.0f) != dev.limitanddatapurcha[3])
+            id(prepayment_purchase_kWh).publish_state(dev.limitanddatapurcha[3] * 0.01f);
+          if (std::lround(id(prepayment_purchases_setting_balance_kWh).state * 100.0f) != dev.limitanddatapurcha[4])
+            id(prepayment_purchases_setting_balance_kWh).publish_state(dev.limitanddatapurcha[4] * 0.01f);
+          if (std::lround(id(prepayment_purchases_setting_balance_alarm_kWh).state * 100.0f) != dev.limitanddatapurcha[5])
+            id(prepayment_purchases_setting_balance_alarm_kWh).publish_state(dev.limitanddatapurcha[5] * 0.01f);
+
+          float purchase_val = id(prepayment_purchases_setting_balance_kWh).state * id(pricekWh);
+          if (std::lround(id(prepayment_purchase_value).state * 100.0f) != std::lround(purchase_val * 100.0f))
+            id(prepayment_purchase_value).publish_state(purchase_val);
+
+          if (id(save_prepayment).state)
+            id(save_prepayment).turn_off();
+        }
+
+        if (std::lround(id(import_active_energy).state * 100.0f) != dev.measurement[0])
+          id(import_active_energy).publish_state(dev.measurement[0] * 0.01f);
+        if (id(reset).state)
+          id(reset).turn_off();
+        if (std::lround(id(export_active_energy).state * 100.0f) != dev.measurement[1])
+          id(export_active_energy).publish_state(dev.measurement[1] * 0.01f);
+
+        float contract_energy = dev.measurement[2] * 0.01f + id(electricity_consumption_supplier_meter);
+        if (std::lround(id(contract_active_energy).state * 100.0f) != std::lround(contract_energy * 100.0f))
+          id(contract_active_energy).publish_state(contract_energy);
+
+        if (std::lround(id(frequency).state * 100.0f) != dev.measurement[3])
+          id(frequency).publish_state(dev.measurement[3] * 0.01f);
+
+        // Phase A
+        if (std::lround(id(rms_voltage_phase_a).state * 10.0f) != dev.measurement[4])
+          id(rms_voltage_phase_a).publish_state(dev.measurement[4] * 0.1f);
+        if (std::lround(id(rms_current_phase_a).state * 1000.0f) != dev.measurement[5])
+          id(rms_current_phase_a).publish_state(dev.measurement[5] * 0.001f);
+        if (std::lround(id(rms_active_power_phase_a).state * 10000.0f) != dev.measurement[6])
+          id(rms_active_power_phase_a).publish_state(dev.measurement[6] * 0.0001f);
+        if (std::lround(id(rms_reactive_power_phase_a).state * 10000.0f) != dev.measurement[7])
+          id(rms_reactive_power_phase_a).publish_state(dev.measurement[7] * 0.0001f);
+        if (std::lround(id(rms_power_factor_phase_a).state * 1000.0f) != dev.measurement[8])
+          id(rms_power_factor_phase_a).publish_state(dev.measurement[8] * 0.001f);
+
+        // Phase B
+        if (std::lround(id(rms_voltage_phase_b).state * 10.0f) != dev.measurement[9])
+          id(rms_voltage_phase_b).publish_state(dev.measurement[9] * 0.1f);
+        if (std::lround(id(rms_current_phase_b).state * 1000.0f) != dev.measurement[10])
+          id(rms_current_phase_b).publish_state(dev.measurement[10] * 0.001f);
+        if (std::lround(id(rms_active_power_phase_b).state * 10000.0f) != dev.measurement[11])
+          id(rms_active_power_phase_b).publish_state(dev.measurement[11] * 0.0001f);
+        if (std::lround(id(rms_reactive_power_phase_b).state * 10000.0f) != dev.measurement[12])
+          id(rms_reactive_power_phase_b).publish_state(dev.measurement[12] * 0.0001f);
+        if (std::lround(id(rms_power_factor_phase_b).state * 1000.0f) != dev.measurement[13])
+          id(rms_power_factor_phase_b).publish_state(dev.measurement[13] * 0.001f);
+
+        // Phase C
+        if (std::lround(id(rms_voltage_phase_c).state * 10.0f) != dev.measurement[14])
+          id(rms_voltage_phase_c).publish_state(dev.measurement[14] * 0.1f);
+        if (std::lround(id(rms_current_phase_c).state * 1000.0f) != dev.measurement[15])
+          id(rms_current_phase_c).publish_state(dev.measurement[15] * 0.001f);
+        if (std::lround(id(rms_active_power_phase_c).state * 10000.0f) != dev.measurement[16])
+          id(rms_active_power_phase_c).publish_state(dev.measurement[16] * 0.0001f);
+        if (std::lround(id(rms_reactive_power_phase_c).state * 10000.0f) != dev.measurement[17])
+          id(rms_reactive_power_phase_c).publish_state(dev.measurement[17] * 0.0001f);
+        if (std::lround(id(rms_power_factor_phase_c).state * 1000.0f) != dev.measurement[18])
+          id(rms_power_factor_phase_c).publish_state(dev.measurement[18] * 0.001f);
+
+        // Group / Total
+        if (std::lround(id(rms_active_power_g).state * 10000.0f) != dev.measurement[19])
+          id(rms_active_power_g).publish_state(dev.measurement[19] * 0.0001f);
+        if (std::lround(id(rms_reactive_power_g).state * 10000.0f) != dev.measurement[20])
+          id(rms_reactive_power_g).publish_state(dev.measurement[20] * 0.0001f);
+        if (std::lround(id(rms_power_factor_g).state * 1000.0f) != dev.measurement[21])
+          id(rms_power_factor_g).publish_state(dev.measurement[21] * 0.001f);
+
+        if (std::lround(id(total_active_energy).state * 100.0f) != dev.powerandtotal[1])
+          id(total_active_energy).publish_state(dev.powerandtotal[1] * 0.01f);
+        if (std::lround(id(total_active_power).state * 10000.0f) != dev.powerandtotal[2])
+          id(total_active_power).publish_state(dev.powerandtotal[2] * 0.0001f);
+
+        dev.trigger_pass = false;
+
 
   - id: script_lock_on
     mode: restart 
@@ -234,41 +236,45 @@ switch:
       if (id(uart_smdts2387).powerandtotal[0] == 0) return false;
       return (bool)id(uart_smdts2387).powerandtotal[0]; 
   
-    # 2. Действие при клике пользователем на "Включить"
+    # Action triggered when the user clicks "Turn On"
     turn_on_action:
-      - if:     
+      - if:
           condition:
             and:
               - switch.is_off: lock
               - lambda: |-
-                  return (millis() >= 3000 && id(uart_smdts2387).powerandtotal[0] == 0); 
+                  return (millis() >= 3000 && id(uart_smdts2387).powerandtotal[0] == 0);
           then:
-            - script.execute: script_lock_on              
+            - script.execute: script_lock_on
             - lambda: |-
-                // Шлем в UART команду строго на включение (0x01 на конце фрейма)
-                id(uart_smdts2387).send_command(smdst2387::Smdst2387Command{.payload = std::vector<uint8_t>{0x48, 0x07, 0x02, 0x00, 0x09, 0x01}});  
+                // Send UART command strictly to turn ON (0x01 at the end of the frame)
+                id(uart_smdts2387).send_command(smdst2387::Smdst2387Command{.payload = std::vector<uint8_t>{0x48, 0x07, 0x02, 0x00, 0x09, 0x01}});
             - script.execute:
                 id: service_ha
-                message_data: "🔴 Включить"
-                title_data: "⚡📟Электрический счётчик дом - веранда"   
+                title_data: $friendly_name
+                message_data: |-
+                  🏙 Area: $installation_area
+                  🟢 Status: ON
 
-    # 3. Действие при клике пользователем на "Выключить"
+    # Action triggered when the user clicks "Turn Off"
     turn_off_action:
-      - if:     
+      - if:
           condition:
             and:
               - switch.is_off: lock
               - lambda: |-
-                  return (millis() >= 3000 && id(uart_smdts2387).powerandtotal[0] == 1);  
+                  return (millis() >= 3000 && id(uart_smdts2387).powerandtotal[0] == 1);
           then:
-            - script.execute: script_lock_on              
+            - script.execute: script_lock_on
             - lambda: |-
-                // Шлем в UART команду строго на выключение (0x00 на конце фрейма)
-                id(uart_smdts2387).send_command(smdst2387::Smdst2387Command{.payload = std::vector<uint8_t>{0x48, 0x07, 0x02, 0x00, 0x09, 0x00}});  
+                // Send UART command strictly to turn OFF (0x00 at the end of the frame)
+                id(uart_smdts2387).send_command(smdst2387::Smdst2387Command{.payload = std::vector<uint8_t>{0x48, 0x07, 0x02, 0x00, 0x09, 0x00}});
             - script.execute:
                 id: service_ha
-                message_data: "🟢 Включена"
-                title_data: "⚡📟Электрический счётчик дом - веранда"                         
+                title_data: $friendly_name
+                message_data: |-
+                  🏙 Area: $installation_area
+                  🔴 Status: OFF
                   
   - platform: template    
     name: "Lock"
@@ -330,8 +336,10 @@ switch:
                   0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}});  
               - script.execute:
                   id: service_ha
-                  message_data: "🔁⚡️Сброс показаний общей активной энергии в ноль"
-                  title_data: "⚡📟Электрический счётчик дом - веранда"                   
+                  title_data: $friendly_name                       
+                  message_data: |-
+                    🏙 Area: $installation_area             
+                    🔁 Status: Total active energy reset to zero
             else:
               script.execute: script_off
     optimistic: true 
@@ -398,7 +406,7 @@ switch:
     optimistic: true 
 
   - platform: template    
-    name: "Prepayment fuction"  
+    name: "Prepayment function"  
     id: sm_metr_prepayment_fuction
     lambda: |-
       if (id(uart_smdts2387).limitanddatapurcha[0] == 0) return false;
@@ -448,7 +456,7 @@ switch:
 
 sensor:  
   - platform: template
-    name: "Import Aktivnoi Energii"
+    name: "Import active energy"
     id: import_active_energy
     device_class: energy
     unit_of_measurement: kWh
@@ -517,11 +525,11 @@ sensor:
   - platform: template    
     name: "RMS power factor phase a"
     id: rms_power_factor_phase_a
-    icon: mdi:angle-acute          # If you want it to be reflected by the loss tangent: comment out the device_class.
-    #device_class: power_factor    # If you want it to be displayed as a percentage: uncomment the device class. 
+    icon: mdi:angle-acute          # Leave device_class commented out to display as a ratio (0.00 - 1.00).
+    #device_class: power_factor    # Uncomment to display as a percentage (0% - 100%) in Home Assistant.
     state_class: measurement 
-    accuracy_decimals: 3
-    update_interval: never
+    accuracy_decimals: 3          
+    update_interval: never    
     
   - platform: template   
     name: "RMS voltage phase b"
@@ -558,11 +566,11 @@ sensor:
   - platform: template    
     name: "RMS power factor phase b"
     id: rms_power_factor_phase_b
-    icon: mdi:angle-acute          # If you want it to be reflected by the loss tangent: comment out the device_class.
-    #device_class: power_factor    # If you want it to be displayed as a percentage: uncomment the device class. 
+    icon: mdi:angle-acute          # Leave device_class commented out to display as a ratio (0.00 - 1.00).
+    #device_class: power_factor    # Uncomment to display as a percentage (0% - 100%) in Home Assistant.
     state_class: measurement 
     accuracy_decimals: 3
-    update_interval: never
+    update_interval: never  
     
   - platform: template   
     name: "RMS voltage phase c"
@@ -599,11 +607,11 @@ sensor:
   - platform: template    
     name: "RMS power factor phase c"
     id: rms_power_factor_phase_c
-    icon: mdi:angle-acute          # If you want it to be reflected by the loss tangent: comment out the device_class.
-    #device_class: power_factor    # If you want it to be displayed as a percentage: uncomment the device class. 
+    icon: mdi:angle-acute          # Leave device_class commented out to display as a ratio (0.00 - 1.00).
+    #device_class: power_factor    # Uncomment to display as a percentage (0% - 100%) in Home Assistant.
     state_class: measurement 
     accuracy_decimals: 3
-    update_interval: never       
+    update_interval: never      
 
   - platform: template
     name: "RMS active power group"
@@ -624,8 +632,8 @@ sensor:
   - platform: template      
     name: "RMS power factor group"
     id: rms_power_factor_g
-    icon: mdi:angle-acute          # If you want it to be reflected by the loss tangent: comment out the device_class.
-    #device_class: power_factor    # If you want it to be displayed as a percentage: uncomment the device class. 
+    icon: mdi:angle-acute          # Leave device_class commented out to display as a ratio (0.00 - 1.00).
+    #device_class: power_factor    # Uncomment to display as a percentage (0% - 100%) in Home Assistant.
     state_class: measurement 
     accuracy_decimals: 3
     update_interval: never
