@@ -65,12 +65,23 @@ binary_sensor:
     internal: true
     
     
+# Option 1: Load custom component directly from GitHub (recommended, works out-of-the-box)
 external_components:
   - source:
-      type: local
+      type: git
+      url: https://github.com/SergyiSviderskii/esphome-wisen-dts238.git
+      ref: main
       path: components/my_components/my_wisen
     refresh: 1d
-    components: all     
+    components: all  
+
+# Option 2: Use local component folder (uncomment this and comment out Option 1 if modifying C++ code locally)
+# external_components:
+#   - source:
+#       type: local
+#       path: components/my_components/my_wisen
+#     refresh: 1d
+#     components: all     
     
     
 smdst2387: 
