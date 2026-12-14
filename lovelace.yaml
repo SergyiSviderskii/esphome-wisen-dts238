@@ -1,3 +1,5 @@
+# house_main_power_monitor - replace with the actual name in home assistan
+
 type: horizontal-stack
 cards:
   - type: vertical-stack
