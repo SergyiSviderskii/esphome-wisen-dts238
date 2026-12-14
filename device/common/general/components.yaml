@@ -1,11 +1,9 @@
 substitutions:
   bssid_1: !secret wifi_bssid_house_hall
-  bssid_2: !secret wifi_bssid_house_bedroom_home
-  bssid_3: !secret wifi_bssid_house_bedroom_d
-  bssid_4: !secret wifi_bssid_house_bedroom
+  bssid_2: !secret wifi_bssid_house_bedroom_d
+  bssid_3: !secret wifi_bssid_house_bedroom
   bssid_5: !secret wifi_bssid_house_living_room
   bssid_6: !secret wifi_bssid_house_canopy
-  bssid_7: !secret wifi_bssid_house_garret
   bssid_8: !secret wifi_bssid_house_garage
   bssid_9: !secret wifi_bssid_bath_garret
   bssid_10: !secret wifi_bssid_street_bath_left
@@ -13,14 +11,17 @@ substitutions:
   wifi_bssid_1_: !secret wifi_bssid_1_ 
   wifi_bssid_2_: !secret wifi_bssid_2_    
   wifi_bssid_3_: !secret wifi_bssid_3_    
-  wifi_bssid_4_: !secret wifi_bssid_4_    
   wifi_bssid_5_: !secret wifi_bssid_5_ 
   wifi_bssid_6_: !secret wifi_bssid_6_ 
-  wifi_bssid_7_: !secret wifi_bssid_7_    
   wifi_bssid_8_: !secret wifi_bssid_8_  
   wifi_bssid_9_: !secret wifi_bssid_9_    
   wifi_bssid_10_: !secret wifi_bssid_10_ 
   wifi_bssid_11_: !secret wifi_bssid_11_ 
+ 
+esphome:
+  name: $hostname
+  friendly_name: $friendly_name  
+  area: $installation_area 
   
 
 wifi:
@@ -28,38 +29,34 @@ wifi:
   networks:
   
     - ssid: !secret wifi_ssid_house_hall
-      password: !secret wifi_password
+      password: !secret wifi_password_iot
+      
+    - ssid: !secret wifi_ssid_house_bedroom_d
+      password: !secret wifi_password_iot      
 
     - ssid: !secret wifi_ssid_house_bedroom
-      password: !secret wifi_password
-  
-    - ssid: !secret wifi_ssid_house_bedroom_d
-      password: !secret wifi_password
+      password: !secret wifi_password_iot
   
     - ssid: !secret wifi_ssid_house_living_room 
-      password: !secret wifi_password
+      password: !secret wifi_password_iot
  
     - ssid: !secret wifi_ssid_house_canopy 
-      password: !secret wifi_password
+      password: !secret wifi_password_iot
       
-    # - ssid: !secret wifi_ssid_house_garret
-    #   password: !secret wifi_password_home      
-  
     - ssid: !secret wifi_ssid_house_garage
-      password: !secret wifi_password
+      password: !secret wifi_password_iot
    
     - ssid: !secret wifi_ssid_bath_garret    
-      password: !secret wifi_password
+      password: !secret wifi_password_iot
   
     - ssid: !secret wifi_ssid_street_bath_left    
-      password: !secret wifi_password
+      password: !secret wifi_password_iot
       
     - ssid: !secret wifi_ssid_plus
-      password: !secret wifi_password        
-  
+      password: !secret wifi_password_iot        
       
 #   ssid: $wifi_ssid
-#   password: $wifi_password
+#   password: $wifi_password_iot
 #   fast_connect: true
    
 
@@ -74,23 +71,113 @@ wifi:
 
 # web_server:
 #   port: 80
-#   version: 2    # Используем стабильную 2-ю версию интерфейса
-#   local: true   # Самое главное! Все скрипты зашиваются в память, 
-#                 # устройству не нужен интернет для работы страницы!  
-#   # Разрешаем браузеру подключаться к устройству из локальной сети:
+#   version: 2    # Use the stable v2 web interface
+#   local: true   # Crucial! All scripts are embedded in flash memory,
+#                 # so the device needs no internet access to serve the page!
+#   # Allow browser access to the device from the local network:
 #   allowed_origins:
 #     - "*"
-    
+
+  
 ota:
   - platform: esphome
     id: my_ota
     password: "$password_ota" 
+    
+    
+# Enable Home Assistant API
+api:
+  #encryption:
+  # key: "$key_api"
+  reboot_timeout: $reboot_timeout    
+
+  on_client_connected:
+    then:
+      - globals.set:
+          id: wifi_error_counter
+          value: '0'
+      - logger.log: "API Client connected. Resetting WiFi error counter."
+      
+  on_client_disconnected:
+    then:
+      - lambda: |-
+          // 1. Increment the error counter strictly sequentially
+          id(wifi_error_counter) = id(wifi_error_counter) + 1;
+          int current = id(wifi_error_counter);
+          ESP_LOGW("api_watchdog", "API Disconnected! Consecutive drop count: %d/3", current);
+          
+      # 2. Check the condition using YAML to avoid C++ differences across chips
+      - if:
+          condition:
+            lambda: 'return id(wifi_error_counter) >= 3;'
+          then:
+            - logger.log: "API dropped 3 times. Forcing WiFi network reconnect..."
+            - globals.set:
+                id: wifi_error_counter
+                value: '0'
+            
+            # Universal, bulletproof network reset for ESP32, ESP8266, and Tuya WR3:
+            - wifi.disable
+            - delay: 3s
+            - wifi.enable
 
 
  # Enable logging
 logger:
   level: NONE
+  boot_log_level: NONE
   baud_rate: $logger_baud_rate  
+
+
+# ROCK-SOLID TIMER WATCHDOG (Catches silent phantom freezes)
+interval:
+  - interval: 1min
+    then:
+      - if:
+          condition:
+            not:
+              - api.connected:
+          then:
+            - lambda: |-
+                id(wifi_error_counter) = id(wifi_error_counter) + 1;
+                int current = id(wifi_error_counter);
+                ESP_LOGW("api_watchdog", "API is still down. Minute counter: %d/3", current);
+                
+            - if:
+                condition:
+                  lambda: 'return id(wifi_error_counter) >= 3;'
+                then:
+                  - logger.log: "API down for 3 minutes. Forcing WiFi network reconnect..."
+                  - globals.set:
+                      id: wifi_error_counter
+                      value: '0'
+                  
+                  # Repeat the same safe radio module restart:
+                  - wifi.disable
+                  - delay: 3s
+                  - wifi.enable
+          else:
+            - globals.set:
+                id: wifi_error_counter
+                value: '0'
+ 
+script:
+  - id: service_ha
+    parameters:
+      message_data: string
+      title_data: string    
+    then:
+      - homeassistant.service:           
+          service: script.notify_message
+          data:
+            message: !lambda return message_data;
+            title: !lambda return title_data;           
+
+globals:
+  - id: wifi_error_counter
+    type: int
+    restore_value: no
+    initial_value: '0'
 
 
 sensor:
@@ -135,8 +222,8 @@ text_sensor:
         then:
           - if:
               condition: 
-                lambda: |-
-                  return x != "" && x != "Нет данных"; 
+                - lambda: |-
+                    return x != "" && x != "No data"; 
               then:
                 - text_sensor.template.publish:
                     id: point_bssid
@@ -144,17 +231,12 @@ text_sensor:
                       if (strcasecmp(x.c_str(), "${bssid_1}") == 0) return "${wifi_bssid_1_}";
                       if (strcasecmp(x.c_str(), "${bssid_2}") == 0) return "${wifi_bssid_2_}";
                       if (strcasecmp(x.c_str(), "${bssid_3}") == 0) return "${wifi_bssid_3_}";
-                      if (strcasecmp(x.c_str(), "${bssid_4}") == 0) return "${wifi_bssid_4_}";
                       if (strcasecmp(x.c_str(), "${bssid_5}") == 0) return "${wifi_bssid_5_}";
                       if (strcasecmp(x.c_str(), "${bssid_6}") == 0) return "${wifi_bssid_6_}";
-                      if (strcasecmp(x.c_str(), "${bssid_7}") == 0) return "${wifi_bssid_7_}";  
                       if (strcasecmp(x.c_str(), "${bssid_8}") == 0) return "${wifi_bssid_8_}";
                       if (strcasecmp(x.c_str(), "${bssid_9}") == 0) return "${wifi_bssid_9_}";
                       if (strcasecmp(x.c_str(), "${bssid_10}") == 0) return "${wifi_bssid_10_}";
                       if (strcasecmp(x.c_str(), "${bssid_11}") == 0) return "${wifi_bssid_11_}";
                       
-                      return "Неизвестная точка";
-
-
-
+                      return "Unknown AP";
 
