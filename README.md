@@ -37,3 +37,19 @@ If the smart meter is turned **OFF** via software (Home Assistant) and the main 
 
 #### 4. Dashboard Visualization
 * Use the provided `lovelace.yaml` file to build a comprehensive visualization and control card for your Home Assistant dashboard (supports lock protection, protection limits, prepayment settings, and per-phase metrics).
+
+### Alternative: Remote Installation via GitHub Packages (No Manual File Copying)
+
+Instead of manually copying folders to `/config/esphome/`, you can pull the configuration and custom component directly from this GitHub repository. 
+
+Create a new device in ESPHome, make sure all required keys from `secrets.yaml` are added to your local `/config/esphome/secrets.yaml`, and paste the following configuration:
+
+```yaml
+packages:
+  smart_metr_electricity:
+    url: https://github.com/SergyiSviderskii/esphome-wisen-dts238.git
+    ref: main
+    files:
+      - smart-metr-electricity.yaml
+    refresh: 1d # Use 'never' to lock the version, or '1d' to check for updates daily
+```
