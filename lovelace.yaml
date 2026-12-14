@@ -3,8 +3,8 @@ cards:
   - type: vertical-stack
     cards:
       - type: tile
-        entity: sensor.dom_veranda_monitor_obshchii_esphome_version
-        name: SM METR
+        entity: sensor.house_main_power_monitor_esphome_version
+        name: Main Power Monitor
         color: red
         show_entity_picture: false
         vertical: true
@@ -20,7 +20,7 @@ cards:
             type: button
             tap_action:
               action: toggle
-            entity: sensor.dom_veranda_monitor_obshchii_ssid
+            entity: sensor.house_main_power_monitor_ssid
             icon_height: 20px
             show_state: true
           - show_name: false
@@ -29,21 +29,21 @@ cards:
             tap_action:
               action: none
             show_state: true
-            entity: sensor.dom_veranda_monitor_obshchii_access_point
+            entity: sensor.house_main_power_monitor_access_point
             icon_height: 20px
           - show_name: false
             show_icon: true
             type: button
             tap_action:
               action: none
-            entity: sensor.dom_veranda_monitor_obshchii_ip
+            entity: sensor.house_main_power_monitor_ip
             icon_height: 20px
             show_state: true
       - type: horizontal-stack
         cards:
           - type: conditional
             conditions:
-              - entity: switch.dom_veranda_monitor_obshchii_setting
+              - entity: switch.house_main_power_monitor_setting
                 state: 'off'
             card:
               show_name: true
@@ -51,16 +51,16 @@ cards:
               type: button
               tap_action:
                 action: none
-              entity: switch.dom_veranda_monitor_obshchii_detail
+              entity: switch.house_main_power_monitor_detail
               name: detail
               icon_height: 20px
               hold_action:
                 action: toggle
           - type: conditional
             conditions:
-              - entity: switch.dom_veranda_monitor_obshchii_setting
+              - entity: switch.house_main_power_monitor_setting
                 state: 'off'
-              - entity: switch.dom_veranda_monitor_obshchii_detail
+              - entity: switch.house_main_power_monitor_detail
                 state: 'off'
             card:
               show_name: false
@@ -68,16 +68,16 @@ cards:
               type: button
               tap_action:
                 action: none
-              entity: sensor.dom_veranda_monitor_obshchii_rssi
+              entity: sensor.house_main_power_monitor_rssi
               icon_height: 20px
               hold_action:
                 action: none
               show_state: true
           - type: conditional
             conditions:
-              - entity: switch.dom_veranda_monitor_obshchii_setting
+              - entity: switch.house_main_power_monitor_setting
                 state: 'off'
-              - entity: switch.dom_veranda_monitor_obshchii_detail
+              - entity: switch.house_main_power_monitor_detail
                 state: 'off'
             card:
               show_name: true
@@ -85,7 +85,7 @@ cards:
               type: button
               tap_action:
                 action: none
-              entity: switch.dom_veranda_monitor_obshchii_reset
+              entity: switch.house_main_power_monitor_reset
               icon_height: 20px
               hold_action:
                 action: toggle
@@ -93,9 +93,9 @@ cards:
               name: reset
       - type: conditional
         conditions:
-          - entity: switch.dom_veranda_monitor_obshchii_detail
+          - entity: switch.house_main_power_monitor_detail
             state: 'off'
-          - entity: switch.dom_veranda_monitor_obshchii_setting
+          - entity: switch.house_main_power_monitor_setting
             state: 'off'
         card:
           type: vertical-stack
@@ -110,7 +110,7 @@ cards:
                 red: 13
               name:
                 type: entity
-              entity: sensor.dom_veranda_monitor_obshchii_summarnaia_aktivnaia_moshchnost
+              entity: sensor.house_main_power_monitor_total_active_power
             - type: horizontal-stack
               cards:
                 - show_name: false
@@ -120,19 +120,19 @@ cards:
                     action: none
                   icon_height: 20px
                   show_state: true
-                  entity: sensor.dom_veranda_monitor_obshchii_time_work
+                  entity: sensor.house_main_power_monitor_time_work
                 - show_name: false
                   show_icon: true
                   show_state: true
                   type: glance
                   entities:
-                    - entity: sensor.dom_veranda_monitor_obshchii_summarnaia_aktivnaia_energiia
+                    - entity: sensor.house_main_power_monitor_total_active_energy
                 - show_name: false
                   show_icon: true
                   type: button
                   tap_action:
                     action: none
-                  entity: switch.dom_veranda_monitor_obshchii_lock
+                  entity: switch.house_main_power_monitor_lock
                   show_state: true
                   hold_action:
                     action: toggle
@@ -141,9 +141,9 @@ cards:
         cards:
           - type: conditional
             conditions:
-              - entity: switch.dom_veranda_monitor_obshchii_setting
+              - entity: switch.house_main_power_monitor_setting
                 state: 'off'
-              - entity: switch.dom_veranda_monitor_obshchii_detail
+              - entity: switch.house_main_power_monitor_detail
                 state: 'off'
             card:
               show_name: false
@@ -151,14 +151,14 @@ cards:
               type: button
               tap_action:
                 action: none
-              entity: switch.dom_veranda_monitor_obshchii_on_off
+              entity: switch.house_main_power_monitor_on_off
               icon_height: 20px
               hold_action:
                 action: toggle
               show_state: true
           - type: conditional
             conditions:
-              - entity: switch.dom_veranda_monitor_obshchii_detail
+              - entity: switch.house_main_power_monitor_detail
                 state: 'off'
             card:
               type: vertical-stack
@@ -168,7 +168,7 @@ cards:
                   type: button
                   tap_action:
                     action: none
-                  entity: switch.dom_veranda_monitor_obshchii_setting
+                  entity: switch.house_main_power_monitor_setting
                   icon_height: 20px
                   hold_action:
                     action: toggle
@@ -176,23 +176,25 @@ cards:
                   name: setting
       - type: conditional
         conditions:
-          - entity: switch.dom_veranda_monitor_obshchii_detail
+          - entity: switch.house_main_power_monitor_detail
             state: 'on'
         card:
           type: vertical-stack
           cards:
             - type: entities
               entities:
-                - entity: sensor.dom_veranda_monitor_obshchii_import_aktivnoi_energii
+                - entity: sensor.house_main_power_monitor_import_active_energy
                   name:
                     type: entity
-                - entity: sensor.dom_veranda_monitor_obshchii_export_active_energy
+                - entity: sensor.house_main_power_monitor_export_active_energy
                   name:
                     type: entity
-                - entity: sensor.dom_veranda_monitor_obshchii_contract_active_energy
+                - entity: sensor.house_main_power_monitor_contract_active_energy
                   name:
                     type: entity
-                - entity: sensor.dom_veranda_monitor_obshchii_frequency
+                - entity: sensor.house_main_power_monitor_frequency
+                  name:
+                    type: entity
             - show_name: true
               show_icon: false
               type: button
@@ -203,11 +205,21 @@ cards:
                 action: none
             - type: entities
               entities:
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_voltage_phase_a
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_current_phase_a
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_active_power_phase_a
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_reactive_power_phase_a
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_power_factor_phase_a
+                - entity: sensor.house_main_power_monitor_rms_voltage_phase_a
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_current_phase_a
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_active_power_phase_a
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_reactive_power_phase_a
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_power_factor_phase_a
+                  name:
+                    type: entity
             - show_name: true
               show_icon: false
               type: button
@@ -218,11 +230,21 @@ cards:
                 action: none
             - type: entities
               entities:
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_voltage_phase_b
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_current_phase_b
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_active_power_phase_b
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_reactive_power_phase_b
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_power_factor_phase_b
+                - entity: sensor.house_main_power_monitor_rms_voltage_phase_b
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_current_phase_b
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_active_power_phase_b
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_reactive_power_phase_b
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_power_factor_phase_b
+                  name:
+                    type: entity
             - show_name: true
               show_icon: false
               type: button
@@ -233,11 +255,21 @@ cards:
                 action: none
             - type: entities
               entities:
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_voltage_phase_c
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_current_phase_c
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_active_power_phase_c
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_reactive_power_phase_c
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_power_factor_phase_c
+                - entity: sensor.house_main_power_monitor_rms_voltage_phase_c
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_current_phase_c
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_active_power_phase_c
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_reactive_power_phase_c
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_power_factor_phase_c
+                  name:
+                    type: entity
             - show_name: true
               show_icon: false
               type: button
@@ -248,31 +280,39 @@ cards:
                 action: none
             - type: entities
               entities:
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_active_power_group
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_reactive_power_group
-                - entity: sensor.dom_veranda_monitor_obshchii_rms_power_factor_group
+                - entity: sensor.house_main_power_monitor_rms_active_power_group
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_reactive_power_group
+                  name:
+                    type: entity
+                - entity: sensor.house_main_power_monitor_rms_power_factor_group
+                  name:
+                    type: entity
       - type: conditional
         conditions:
-          - entity: switch.dom_veranda_monitor_obshchii_setting
+          - entity: switch.house_main_power_monitor_setting
             state: 'on'
         card:
           type: vertical-stack
           cards:
             - type: entities
               entities:
-                - entity: number.dom_veranda_monitor_obshchii_voltage_high_v
+                - entity: number.house_main_power_monitor_voltage_high_v
                   name:
                     type: entity
-                - entity: number.dom_veranda_monitor_obshchii_voltage_low_v
+                - entity: number.house_main_power_monitor_voltage_low_v
                   name:
                     type: entity
-                - entity: number.dom_veranda_monitor_obshchii_current_high_a
+                - entity: number.house_main_power_monitor_current_high_a
                   name:
                     type: entity
-                - entity: number.dom_veranda_monitor_obshchii_the_starting_kwh_value_of_meter_kwh
+                - entity: number.house_main_power_monitor_the_starting_kwh_value_of_meter_kwh
                   name:
                     type: entity
-                - entity: number.dom_veranda_monitor_obshchii_metr_price
+                - entity: number.house_main_power_monitor_metr_price
+                  name:
+                    type: entity
             - show_name: true
               show_icon: true
               type: button
@@ -282,22 +322,22 @@ cards:
               icon_height: 20px
               hold_action:
                 action: toggle
-              entity: switch.dom_veranda_monitor_obshchii_save_protec_energy_initial
+              entity: switch.house_main_power_monitor_save_protec_energy_initial
             - type: entities
               entities:
-                - entity: sensor.dom_veranda_monitor_obshchii_purchase_value
+                - entity: sensor.house_main_power_monitor_purchase_value
                   name:
                     type: entity
-                - entity: number.dom_veranda_monitor_obshchii_purchase_kwh
+                - entity: number.house_main_power_monitor_purchase_kwh
                   name:
                     type: entity
-                - entity: sensor.dom_veranda_monitor_obshchii_balance_kwh
+                - entity: sensor.house_main_power_monitor_balance_kwh
                   name:
                     type: entity
-                - entity: number.dom_veranda_monitor_obshchii_setting_balance_alarm_kwh
+                - entity: number.house_main_power_monitor_setting_balance_alarm_kwh
                   name:
                     type: entity
-                - entity: switch.dom_veranda_monitor_obshchii_prepayment_fuction
+                - entity: switch.house_main_power_monitor_prepayment_function
                   name:
                     type: entity
             - show_name: true
@@ -305,7 +345,7 @@ cards:
               type: button
               tap_action:
                 action: none
-              entity: switch.dom_veranda_monitor_obshchii_save_prepayment
+              entity: switch.house_main_power_monitor_save_prepayment
               icon_height: 20px
               hold_action:
                 action: toggle
