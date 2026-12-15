@@ -53,3 +53,10 @@ packages:
       - smart-metr-electricity.yaml
     refresh: 1d # Use 'never' to lock the version, or '1d' to check for updates daily
 ```
+---
+
+### Note on Configuration & Flashing
+
+The configuration of the header files and the firmware flashing process are identical across all my repositories. You can find a detailed step-by-step guide in my [Thermostat HY02B05 Repository](https://github.com/SergyiSviderskii/THERMOSTAT-HY02B05-TYUA-PROTOCOL---VERSION-1-ESPHOME-HOMEASSISTANT).
+
+Additionally, hardware connection and flashing details for all devices listed here can be found in the official [ESPHome Documentation](https://esphome.io). All device names provided correspond to the actual manufacturer model names.
