@@ -8,12 +8,12 @@ A custom firmware setup to integrate the **DTS-238-7** three-phase electric ener
 
 ### 💡 Project Overview
 * **Hardware:** DTS-238-7 Three-Phase DIN-Rail Energy Meter
-* **Protocol:** **Hekr Protocol**
+* **Protocol:** I couldn't find an exact protocol, so I relied on a single Chinese-language website [Hekr Protocol](https://docs.hekr.me/protocol/) though it was rather inaccurate and didn't quite match this specific device. I used a utility called Termite to read the data exchange between the microcontroller and the peripheral unit.
 * **Integration Engine:** ESPHome (Local API)
 * **Control Layer:** Complete feature parity with factory firmware, exposing per-phase and total active/reactive energy metrics, voltage, current, power factor, protection limits, prepayment settings, and remote relay switching.
 
 ### ⚠️ Fail-Safe Architecture Note
-If the smart meter is turned **OFF** via software (Home Assistant) and the main house power is lost, your Wi-Fi router will drop offline (if the meter acts as the main grid entry point). **You can always turn the meter back ON physically by pressing the top hardware button on the device itself.** The physical button remains completely operational as a fail-safe override.
+If the smart meter is turned **OFF** via software (Home Assistant) and the main house power is lost, your Wi-Fi router will drop offline (if the meter acts as the main grid entry point). **You can always turn the meter back ON physically by pressing the top hardware button on the device itself (with a 5-second hold).** The physical button remains completely operational as a fail-safe override.
 
 ---
 
