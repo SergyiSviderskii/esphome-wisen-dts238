@@ -13,7 +13,7 @@ A custom firmware setup to integrate the **DTS-238-7** three-phase electric ener
 * **Control Layer:** Complete feature parity with factory firmware, exposing per-phase and total active/reactive energy metrics, voltage, current, power factor, protection limits, prepayment settings, and remote relay switching.
 
 ### ⚠️ Fail-Safe Architecture Note
-If the smart meter is turned **OFF** via software (Home Assistant) and the main house power is lost, your Wi-Fi router will drop offline (if the meter acts as the main grid entry point). **You can always turn the meter back ON physically by pressing the top hardware button on the device itself (with a 5-second hold).** The physical button remains completely operational as a fail-safe override.
+If the smart meter is turned **OFF** via software (Home Assistant) and the main house power is lost, your Wi-Fi router will drop offline (if the meter acts as the main grid entry point). **You can always turn the meter back ON physically by pressing the top hardware button on the device itself (with a 5-second hold, check the photos folder).** The physical button remains completely operational as a fail-safe override.
 
 ---
 
