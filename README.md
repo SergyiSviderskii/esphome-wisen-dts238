@@ -45,6 +45,16 @@ Instead of manually copying folders to `/config/esphome/`, you can pull the conf
 Create a new device in ESPHome, make sure all required keys from `secrets.yaml` are added to your local `/config/esphome/secrets.yaml`, and paste the following configuration:
 
 ```yaml
+# Simply omitting a value in the firmware’s "password_ota" (configuration/metadata) does not
+# eliminate the empty value—even empty quotation marks still act as a "passport" entry.
+# To get rid of it completely, you need to comment it out in the code itself.  
+substitutions:
+  hostname: smart-metr-electricity              # device name    
+  friendly_name: "🏠 Main Power Monitor"        # custom device name
+  password_ota: ""                              # set the device profile via an over-the-air (OTA) firmware update
+  installation_area: "house"                    # location zone
+
+
 packages:
   smart_metr_electricity:
     url: https://github.com/SergyiSviderskii/esphome-wisen-dts238.git
