@@ -45,6 +45,9 @@ Instead of manually copying folders to `/config/esphome/`, you can pull the conf
 Create a new device in ESPHome, make sure all required keys from `secrets.yaml` are added to your local `/config/esphome/secrets.yaml`, and paste the following configuration:
 
 ```yaml
+# electric meter DTS-238-7 WISEN integration homeassistant
+
+
 # Simply omitting a value in the firmware’s "password_ota" (configuration/metadata) does not
 # eliminate the empty value—even empty quotation marks still act as a "passport" entry.
 # To get rid of it completely, you need to comment it out in the code itself.  
